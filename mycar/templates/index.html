@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Car Selection</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+    <h2>Select Your Car</h2>
+
+    <label>Brand:</label>
+    <select id="brand">
+        <option value="">--- Select Brand ---</option>
+        {% for brand in brands %}
+        <option value="{{ brand.id }}">{{ brand.name }}</option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <label>Model:</label>
+    <select id="model">
+        <option value="">--- Select Model ---</option>
+    </select>
+
+    <br><br>
+
+    <label>Variant:</label>
+    <select id="variant">
+        <option value="">--- Select Variant ---</option>
+    </select>
+    <script>
+      
+$( '#brand' ).change(function () {
+    var brand_id = $(this).val();
+    $( '#model' ).html( '<option value="">--- Loading ---</option>' );
+    $.ajax({
+        url: '/load-models/',
+        data: { brand_id : brand_id },
+        success: function (data) {
+            $( '#model' ).empty().append( '<option value="">--- Select model ---</option>' );
+            $.each(data, function (key, value) {
+                $( '#model' ).append( '<option value="' + value.id + '">' + value.name + '</option>' );
+            });
+            $( '#variant' ).empty().append( '<option value="">--- Select variant ---</option>' );
+        }
+    });
+}); 
+$("#model").change(function(){
+        var model_id = $(this).val();
+        $("#variant").html('<option>Loading...</option>');
+
+        $.ajax({
+            url: "/load-variants/",
+            data: { model_id: model_id },
+            success: function(data){
+                $("#variant").empty().append('<option>--- Select Variant ---</option>');
+                $.each(data, function(key, value){
+                    $("#variant").append('<option value="' + value.id + '">' + value.name + '</option>')
+                });
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
